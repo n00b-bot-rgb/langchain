@@ -625,10 +625,10 @@ def _format_system_content(
                 warnings.warn(
                     f"Tool-change block {block_type!r} was dropped: it is only "
                     "valid on a `SystemMessage` sent in place, and this one was "
-                    "hoisted into the top-level `system` field. Use a model that "
-                    "supports mid-conversation system messages and place the "
-                    "message after a human or tool message, either last or before "
-                    f"an AI message (model: {model!r}).",
+                    "hoisted into the top-level `system` field. Use a model whose "
+                    "profile sets `mid_conversation_system_messages` and place "
+                    "the message after a human or tool message, either last or "
+                    f"before an AI message (model: {model!r}).",
                     UserWarning,
                     stacklevel=stacklevel,
                 )
@@ -648,8 +648,9 @@ def _warn_system_message_hoisted(model: str | None) -> None:
     warnings.warn(
         "A non-leading `SystemMessage` was moved to the top-level `system` field "
         "and now applies to the entire conversation. To send it in place, use a "
-        "supported model and place it after a human or tool message, either last "
-        f"or before an AI message (model: {model!r}).",
+        "model whose profile sets `mid_conversation_system_messages` and place "
+        "it after a human or tool message, either last or before an AI message "
+        f"(model: {model!r}).",
         UserWarning,
         stacklevel=3,
     )
@@ -716,10 +717,19 @@ def _format_messages(
     messages: Sequence[BaseMessage],
     *,
     model: str | None,
+    mid_conversation_system_messages: bool = False,
 ) -> tuple[str | list[dict] | None, list[dict]]:
-    """Format messages for Anthropic's API."""
+    """Format messages for Anthropic's API.
+
+    Args:
+        messages: Messages to format.
+        model: The model the request targets, used only in warning text.
+        mid_conversation_system_messages: Whether a non-leading system message
+            may be sent in place. When `False`, it is hoisted into `system`.
+    """
     system: str | list[dict] | None = None
     formatted_messages: list[dict] = []
+    toolsets: dict[str, str] = {}
     merged_messages = _merge_messages(messages)
     last_non_system_index = max(
         (i for i, m in enumerate(merged_messages) if m.type != "system"),
@@ -735,7 +745,7 @@ def _format_messages(
                     preserve_tool_changes=True,
                 )
                 continue
-            if _supports_mid_conversation_system_messages(model) and (
+            if mid_conversation_system_messages and (
                 pending_system
                 or _previous_turn_allows_system(
                     formatted_messages[-1] if formatted_messages else None
@@ -795,11 +805,13 @@ def _format_messages(
                                 for tc in message.tool_calls
                                 if tc["id"] == block["id"]
                             ]
-                            content.extend(
-                                _lc_tool_calls_to_anthropic_tool_use_blocks(
-                                    overlapping,
-                                ),
+                            tool_blocks = _lc_tool_calls_to_anthropic_tool_use_blocks(
+                                overlapping,
                             )
+                            if toolset_name := block.get("toolset_name"):
+                                for tool_block in tool_blocks:
+                                    tool_block["toolset_name"] = toolset_name
+                            content.extend(tool_blocks)
                         else:
                             if tool_input := block.get("input"):
                                 args = tool_input
@@ -818,6 +830,8 @@ def _format_messages(
                             )
                             if caller := block.get("caller"):
                                 tool_use_block["caller"] = caller
+                            if toolset_name := block.get("toolset_name"):
+                                tool_use_block["toolset_name"] = toolset_name
                             content.append(tool_use_block)
                     elif block["type"] in ("server_tool_use", "mcp_tool_use"):
                         formatted_block = {
@@ -944,6 +958,8 @@ def _format_messages(
                                 },
                             ),
                         )
+                    elif block["type"] == "advisor_tool_result":
+                        content.append({k: v for k, v in block.items() if k != "index"})
                     else:
                         content.append(block)
                 else:
@@ -957,8 +973,9 @@ def _format_messages(
         else:
             content = message.content
 
-        # Ensure all tool_calls have a tool_use content block
-        if isinstance(message, AIMessage) and message.tool_calls:
+        if isinstance(message, AIMessage) and (
+            message.tool_calls or message.invalid_tool_calls
+        ):
             content = content or []
             content = (
                 [{"type": "text", "text": message.content}]
@@ -981,6 +998,31 @@ def _format_messages(
             cast("list", content).extend(
                 _lc_tool_calls_to_anthropic_tool_use_blocks(missing_tool_calls),
             )
+            tool_use_ids.extend(
+                cast("str", _normalize_tool_call_id(tc["id"]))
+                for tc in missing_tool_calls
+            )
+            for invalid_call in message.invalid_tool_calls:
+                tool_call_id = invalid_call.get("id")
+                tool_name = invalid_call.get("name")
+                if not tool_call_id or not tool_name:
+                    continue
+                normalized_id = _normalize_tool_call_id(tool_call_id)
+                if normalized_id in tool_use_ids:
+                    continue
+                try:
+                    args = json.loads(invalid_call.get("args") or "{}")
+                except json.JSONDecodeError:
+                    args = {}
+                cast("list", content).append(
+                    _AnthropicToolUse(
+                        type="tool_use",
+                        name=tool_name,
+                        input=args if isinstance(args, dict) else {},
+                        id=cast("str", normalized_id),
+                    )
+                )
+                tool_use_ids.append(normalized_id)
 
         if role == "assistant" and _i == last_non_system_index:
             if isinstance(content, str):
@@ -1010,6 +1052,16 @@ def _format_messages(
                     system = _format_system_content(pending.content, model=model)
                     _warn_system_message_hoisted(model)
             pending_system = []
+        if isinstance(content, list):
+            for block in content:
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "tool_use" and block.get("toolset_name"):
+                    toolsets[block["id"]] = block["toolset_name"]
+                elif block.get("type") == "tool_result" and (
+                    toolset_name := toolsets.get(block.get("tool_use_id", ""))
+                ):
+                    block.setdefault("toolset_name", toolset_name)
         formatted_messages.append({"role": role, "content": content})
 
     formatted_messages.extend(
@@ -1100,23 +1152,11 @@ def _reasoning_effort_levels(profile: object) -> tuple[str, ...]:
     return tuple(levels)
 
 
-def _supports_mid_conversation_system_messages(model: object) -> bool:
-    """Return whether the model supports mid-conversation system messages."""
-    if not isinstance(model, str):
-        return False
-    return model.startswith(
-        (
-            "claude-fable-5",
-            "claude-mythos-5",
-            "claude-opus-4-8",
-            "claude-opus-5",
-        )
-    )
-
-
 def _supports_forced_tool_choice(model: str) -> bool:
     """Return whether the model accepts `tool_choice` types `any` and `tool`."""
-    return not model.startswith(("claude-fable-5-1", "claude-opus-5-5"))
+    return not model.startswith(
+        ("claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5")
+    )
 
 
 def _is_direct_anthropic_llm_type(llm_type: object) -> bool:
@@ -1767,7 +1807,8 @@ class ChatAnthropic(BaseChatModel):
             output_config["effort"] = effort
 
         is_fable_model = self.model.startswith("claude-fable-5")
-        if is_fable_model:
+        is_sonnet_55 = self.model.startswith("claude-sonnet-5-5")
+        if is_fable_model or is_sonnet_55:
             top_k = request_config.get("top_k", self.top_k)
             top_p = request_config.get("top_p", self.top_p)
             temperature = request_config.get("temperature", self.temperature)
@@ -1793,7 +1834,7 @@ class ChatAnthropic(BaseChatModel):
                 raise ValueError(msg)
 
         if (
-            (self.model.startswith("claude-opus-5") or is_fable_model)
+            (self.model.startswith("claude-opus-5") or is_fable_model or is_sonnet_55)
             and isinstance(thinking, Mapping)
             and thinking.get("type") == "enabled"
         ):
@@ -1854,7 +1895,13 @@ class ChatAnthropic(BaseChatModel):
                     }
                 )
 
-        system, formatted_messages = _format_messages(messages, model=self.model)
+        system, formatted_messages = _format_messages(
+            messages,
+            model=self.model,
+            mid_conversation_system_messages=bool(
+                (self.profile or {}).get("mid_conversation_system_messages")
+            ),
+        )
         if isinstance(system, list) and not system:
             # Every block was narrowed away (or the message was empty to begin
             # with). An empty block array carries no instructions, so drop the
@@ -2305,6 +2352,12 @@ class ChatAnthropic(BaseChatModel):
                 warnings.warn("Received unexpected tool content block.", stacklevel=2)
 
             content_block = event.content_block.model_dump()
+            if event.content_block.type == "advisor_tool_result":
+                content_block = {
+                    key: content_block[key]
+                    for key in ("type", "tool_use_id", "content", "cache_control")
+                    if key in content_block
+                }
             if "caller" in content_block and content_block["caller"] is None:
                 content_block.pop("caller")
             content_block["index"] = event.index
@@ -2438,6 +2491,8 @@ class ChatAnthropic(BaseChatModel):
                 "stop_reason": event.delta.stop_reason,
                 "stop_sequence": event.delta.stop_sequence,
             }
+            if stop_details := event.delta.model_dump().get("stop_details"):
+                response_metadata["stop_details"] = stop_details
             if context_management := getattr(event, "context_management", None):
                 response_metadata["context_management"] = (
                     context_management.model_dump()
@@ -2856,8 +2911,8 @@ class ChatAnthropic(BaseChatModel):
                 - `'function_calling'` (default): Use forced tool calling to get
                     structured output. When `thinking` is enabled, or on models
                     that don't support forced tool use (Claude Opus 5.5, Claude
-                    Fable 5.1), the tool call isn't forced, and a missing tool
-                    call raises `OutputParserException`.
+                    Fable 5.1, Claude Sonnet 5.5), the tool call isn't forced,
+                    and a missing tool call raises `OutputParserException`.
                 - `'json_schema'`: Use Claude's dedicated
                     [structured output](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
                     feature.
@@ -3040,7 +3095,11 @@ class ChatAnthropic(BaseChatModel):
             ```
         """  # noqa: D214
         formatted_system, formatted_messages = _format_messages(
-            messages, model=self.model
+            messages,
+            model=self.model,
+            mid_conversation_system_messages=bool(
+                (self.profile or {}).get("mid_conversation_system_messages")
+            ),
         )
         if formatted_system is not None:
             kwargs["system"] = formatted_system
@@ -3212,6 +3271,7 @@ class _AnthropicToolUse(TypedDict):
     input: dict
     id: str
     caller: NotRequired[dict[str, Any]]
+    toolset_name: NotRequired[str]
 
 
 def _lc_tool_calls_to_anthropic_tool_use_blocks(
