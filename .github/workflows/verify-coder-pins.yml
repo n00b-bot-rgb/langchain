@@ -1,0 +1,9 @@
+name: Verify Coder draft e1e946570b1d
+on:
+  push:
+    branches: ['verify/coder-pins-e1e946570b1d']
+permissions:
+  contents: read
+jobs:
+  verify-coder:
+    uses: n00b-bot-rgb/coder/.github/workflows/synthetic-action-pins.yml@e1e946570b1d59209e45d5c375d9de782b9bdd0a
