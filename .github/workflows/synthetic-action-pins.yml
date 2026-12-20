@@ -1,0 +1,43 @@
+name: Synthetic action pin validation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/integration_tests.yml'
+      - '.github/workflows/synthetic-action-pins.yml'
+permissions:
+  contents: read
+jobs:
+  google-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require normal logging
+        shell: bash
+        run: test "${RUNNER_DEBUG:-0}" != 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: google-github-actions/auth
+          ref: 9f7340860df7cdfaba9f643d21e26ff0024a5e77
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Test with synthetic credentials and mocked requests
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --require ts-node/register --test tests/client/*.test.ts tests/utils.test.ts
+  docker-daemon:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Build and run an isolated synthetic container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker version --format '{{.Server.Version}}'
+          cd "$(mktemp -d)"
+          printf '%s\n' '#include <stdio.h>' 'int main(void) { puts("synthetic-pin-ok"); return 0; }' > smoke.c
+          cc -static -o smoke smoke.c
+          printf '%s\n' 'FROM scratch' 'COPY smoke /smoke' 'ENTRYPOINT ["/smoke"]' > Dockerfile
+          docker build --network=none -t local/pin-check:ci .
+          test "$(docker run --rm --network=none local/pin-check:ci)" = synthetic-pin-ok
