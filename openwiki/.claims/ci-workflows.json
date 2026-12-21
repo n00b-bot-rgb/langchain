@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:da5ba9e019af005b5bc6b68ae51a34dfb3d4f8ac1370d9207839f408f03f5df1",
+  "pageVersion": "sha256:00f764fcb9393dfa3a9f6c85418dfb2cbd1c5f86a5ad2436fa4f382628e0c9cb",
   "claims": [
     {
       "id": "claim_cb5fe3f72803497eac3f09ebf02d97cd",
@@ -106,25 +106,29 @@
     },
     {
       "id": "claim_5ef1eed172f74ac6ab61e4128ed815e8",
-      "statement": "Integration tests (integration_tests.yml) run daily (1 PM UTC) with matrix over Python 3.10 and 3.14 against 9 default partner libraries (OpenAI, Anthropic, Fireworks, etc.), receive 30+ API credential environment variables, and serialize per-package tests via concurrency locks to prevent credential conflicts.",
+      "statement": "The integration workflow runs on a 13:00 UTC daily schedule upstream and supports manual dispatch. The default matrix tests nine partner libraries on Python 3.10 and 3.14, with live credentials and concurrency keyed by package and Python version.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/integration_tests.yml#L152-L250",
-          "version": "repo-lines-v1:sha256:2115831105b28a0999a48b7c68667e25326bf2e71cebc50ba69c394fdbbfda06:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZTUzNjI0Nzk1ZDA0YmIxMjI2ZjI1NTgxOGUxNmRlZWZhMGU1ZTVlODYxN2I3MDZkMjAyNzA5MWYxMGE3ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNGQwMzc4MWVmYzEwM2VkMTMzNTk1YWFlMjlmYzI4NDdmMTBkYmQ1MjAzMWFhMTZiNmYzYTI0ODdjNDA5OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3ODljMzlkMGFiNzhkOWFjNzRjNDBiODEzZGRiNGNkYmRlMTc5Mjk0OTY4M2VhYzVmZTZiYjkyMDgwZTc2OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNjU0ZGI5YTFhZjZiYTQ1MDQ2NDViODQxNWM5ODZjOTlmMmMzYTU1YTUyMzgwN2IwMmRhZDllMjM1Y2Q5OGQifQ"
+          "resource": "repo://.github/workflows/integration_tests.yml#L153-L173",
+          "version": "repo-lines-v1:sha256:effd5ccf04e30b742d03f2b7664a831656bc4315e087ddbb693b5726c88ec576:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZTUzNjI0Nzk1ZDA0YmIxMjI2ZjI1NTgxOGUxNmRlZWZhMGU1ZTVlODYxN2I3MDZkMjAyNzA5MWYxMGE3ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NzhlZTlkNjc4MjRjNDAzMjU3MTU5OTkzNTRkZjYwYjkxODIzMWU3MTc4YTAyZGU3YjhlODE0MGU0NzI3ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3ODljMzlkMGFiNzhkOWFjNzRjNDBiODEzZGRiNGNkYmRlMTc5Mjk0OTY4M2VhYzVmZTZiYjkyMDgwZTc2OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlYjBmYzNmMGY1Zjc2ODY3YmUzOTQyMTAzY2EzZTA2MThmYTU4ZTFkY2M4NTZiMzljODNjZjk2ZWNiNjM2NTkifQ"
         },
         {
-          "resource": "repo://.github/workflows/integration_tests.yml#L56-L173",
-          "version": "repo-lines-v1:sha256:1a8edf16cffab1fed529e43b9a7cbacb77d936c43c70e0101b5774bbd60da086:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5Mjg4NDBhNmI3ZTYwMzAzZDg3YmU0ZDRkODJhNTBiMzMyODQyOTBkZWM0ZTM0MjhkNDdkOTNmYmVmZDFjNTkwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhM2M4NzQwMDg5NmU4Mzg5Njk2M2RjM2M3ZjBlZDU1ZDVjOTJlNGUyNzI0M2QyMDk0NWQ5NjhkMzdmZWExZDk5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNjhjNjBmMmRiMTY1NGJlMDI3NzQ2MDJmMGFlNDU1N2FlNjM2ZTNiYzU3NTI0ZGJlMDMyYTNmYjlkMjVmMjFkIn0"
+          "resource": "repo://.github/workflows/integration_tests.yml#L279-L312",
+          "version": "repo-lines-v1:sha256:0b3b543d3b613a3f25f3ddac9eb7d24c2ccb2e28d5e6e3f8801bdaa5c1731641:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllMDY2NDMxMTYyMzNkODU2YzE1YTQzODYwZThiZjYwYzVhYjU2ZThiZGUyNDM2YWQ0YzIxOTc3ODMzNThiODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNTQ5YmVhN2M3ZDAxMDY4MzI4NmU2MmE2ZTljMDVmNWEyZDE3Y2MyOGQwMzVjOGQ5ZTA3MjU4YjlmNmEyOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhMjk2M2E3YjEwM2UwYmNlM2Y4OWQ0ZjVjM2YwODZkYmEwNDBkZjRmN2M1MWE0ODZhZjgxN2M4MDhlODcwZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyZDc0ODUwMGZkNTBkYjFjYjcwYzc1NjZlZDQyYTU0MDcxMmQ4MzEzZTAwZWY1M2E1MTJmYWUxNmM1MGI4NzYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/integration_tests.yml#L48-L81",
+          "version": "repo-lines-v1:sha256:034fcd6fa341aebf310e07281b7c9baac8b8a2f6acf4bffe4399eed42f37d5dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NWQxMDZkNTQ1ZDZlYmEwN2NhYmM0MWIwM2U0NTIwMjIyYTFjMWNmNmJmYjg0MWViMjlkMGYzYzYzNWQ2OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1N2U1MDY5NDQwMzY4Y2E3MjYzMGQ1ZjY0NzQ4MmYzYWZiZjYyODljZGU1Njc2NDMwMTY4NTc4MWFiNjQ0YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NzUxYmVkZWYxYjA0M2FjOGYzZWVmYmZlNjIzYTA0NDA1YzFmOWI0NmY4ZTUwZGY2OWI2MTQ2OTkyNzJlN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4ODNmMTU5NmVhNDliOGIxNTA5ODgxM2VkN2ZkMzZiMDMwY2FiYjBmZjc3YTI3Mjk5OTRmODYxZGQ4ZDVlZWUifQ"
         }
       ]
     },
     {
       "id": "claim_97644e1aaa3e49bda3b645ed2478cf80",
-      "statement": "Integration tests handle external repositories (google-genai, google-vertexai, langchain-aws) by checking them out separately and reorganizing into local partner directories, with special per-package install logic for overlaying local editable core and standard-tests packages.",
+      "statement": "The integration workflow checks out the external langchain-google and langchain-aws repositories, moves Google GenAI, Google Vertex AI and AWS packages into the monorepo partner directories, and overlays local editable dependencies after synchronization.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/integration_tests.yml#L179-L248",
-          "version": "repo-lines-v1:sha256:5e4b56e2300d06e0c012f9d2c9e81efa6d3365d7f45accbb51fa44062eee605d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NjM5ZDFjYzRlNzE2NmUyYzlhYjNhM2Y4YTllMmIwMzNjYjcxNDZiYWU2MWU1YzZkOWM4YjIwYzEzYTNlZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMzA3MzdhMjFmYWIzYjUzMjU2OWUxNGJkYTkyMzc0YjQ4NDc4NGNhZWZhOTgyZDIzYjU0ZjRhNjhjNDc4YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NmZmMzU1ZGZmZDExNTNiMDQ2NzhiMGIzMDVjNDBhNmU0MDNmYjk1YzEzNDUxNzZlODRmNTEzZTQyZmFiNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNTZmYTBhMzEzZjc0ZGRkZTRkMWM2M2UxY2RmMGJhMWExMDQ4ZTY3NmQ4OTI0YTZjOTNjYmEyMjc4MTNiNDYifQ"
+          "version": "repo-lines-v1:sha256:72b247f60d2d8c37e165686aa521417b1df845f6c969edfd3296b5406dc7aa6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NjM5ZDFjYzRlNzE2NmUyYzlhYjNhM2Y4YTllMmIwMzNjYjcxNDZiYWU2MWU1YzZkOWM4YjIwYzEzYTNlZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMzA3MzdhMjFmYWIzYjUzMjU2OWUxNGJkYTkyMzc0YjQ4NDc4NGNhZWZhOTgyZDIzYjU0ZjRhNjhjNDc4YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NmZmMzU1ZGZmZDExNTNiMDQ2NzhiMGIzMDVjNDBhNmU0MDNmYjk1YzEzNDUxNzZlODRmNTEzZTQyZmFiNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNTZmYTBhMzEzZjc0ZGRkZTRkMWM2M2UxY2RmMGJhMWExMDQ4ZTY3NmQ4OTI0YTZjOTNjYmEyMjc4MTNiNDYifQ"
         }
       ]
     },
@@ -303,10 +307,40 @@
           "version": "repo-lines-v1:sha256:ff03a7d9d2684779b52ae774b382473b09885ff9361ab0b4fe1f13dadacc6a53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYTY4MWNlZGM0YzJlMTVlOTQzMjI4NmE4NTMzMTVjNGZmMTgyNTllZTU0NGI2MDI0MDM4YTYzYzBiNzg2MmZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2ZTk0MGY2NjliNzFlZWVlZWY3NjVmMmMxMjJiYTc3ZjRlNzhkMTJlMDAzZWZlYzg3NzQ0M2U4MjEwZjc4MTc5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDhlNjlmZTk5ODQ0YjA5OGY2YTg2ZGIxZjc0YWQ2NGM3ZmIxMzY1ODY2NDA2MjRmZTRlZGJhYjM5NWYyZDIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwOTRkN2IwZGVhNDdiZmVhNjYzZWJiMjI2ZDYyYmQxZmNjOTAxNjkxYmViYzE5ZDFkNGMzMmRiNmRhNDYzMGQwIn0"
         }
       ]
+    },
+    {
+      "id": "claim_12e9f08c33cf4f2ca894424499c00aa7",
+      "statement": "The integration workflow pins the Google Cloud authentication action v3.1.0 to a full commit SHA and configures AWS credentials separately.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/integration_tests.yml#L180-L199",
+          "version": "repo-lines-v1:sha256:0f97e97b01ee81000b10cfbc464a36bacffbdac5718e1e259ad19d48b6d2a8a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NjM5ZDFjYzRlNzE2NmUyYzlhYjNhM2Y4YTllMmIwMzNjYjcxNDZiYWU2MWU1YzZkOWM4YjIwYzEzYTNlZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMzcyODgzNDE2N2MxM2FiMmQ5YzBhNTZhODNmMzdjNWJjOWEzMTI0NGIwYjdhMzU3NGNiM2E0NzA4ZDMyMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NmZmMzU1ZGZmZDExNTNiMDQ2NzhiMGIzMDVjNDBhNmU0MDNmYjk1YzEzNDUxNzZlODRmNTEzZTQyZmFiNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYjJlMDE0ZjU1ODA1YmFjODAxM2VjZjk0OTg0ZTkyMzFhODAxYmQ4MjAwN2JhZTc1ODUyN2ZhOTlmNjA1NWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_70c9ce11150d4d7bae4fff54d9506ee6",
+      "statement": "This fork's separate synthetic validation workflow triggers on pull request changes to either validation or integration workflow, requests read-only repository permissions and runs Google Auth tests with synthetic credentials and mocked requests.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/synthetic-action-pins.yml#L1-L28",
+          "version": "repo-lines-v1:sha256:52e7f49870ab65844cdfe5a3e06b5fd4f781475e2ec112f3d3e61a2627e3d29d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNWUyMzIzOWVjNTZhZDliNWMyNTgzYTI2MzA2N2U2NDZlZjE3MDg3M2UyNjU4YTExNjE2Mjc5MWRmZmMzMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MGI0OGFjZDg0NWExYTQwZTEwZjM2MDgwNWIwZDM0NGJlNTQ5MjkxZjAxN2RlZDQyMTQ1MDg0MTEzMWUzNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MGFhYjgxN2Q5NzZiMjRkMzc2ODljYzE5NDRjNGRmODRhNjExNDQ4NTRjNGIwMmJlMDIxY2NmYmI2YTJkMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1223e3358819446186197b614647541c",
+      "statement": "The synthetic workflow's separate Docker job builds a minimal scratch image with build networking disabled and verifies the test program output with container networking disabled.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/synthetic-action-pins.yml#L29-L43",
+          "version": "repo-lines-v1:sha256:1399d7581fc09dd8e5386b78f3a85b1c550a0de63be5a8d0f3aaffa4ae07dfb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YTUwNjM4ZTVjNTMwNjRjMzRmY2EzYTI1MDYxZDZlNTA2N2JlYjFiMzJkMDBmNzQxZDBlMjMwZGRjOWM0YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OGVjOWY3MGMzZTlmOTVhNTk1YTkzYzEyMzlkODIzOWJiNzM5YzE3NGVmYjU3YmQzOGYwMzdmOWY3N2JlNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5MjJkMThjMTdiNjUwNDdlODUyOWMyZDg5Yzc4YTZjYTFiMjQ1OTE2MDJkZWY2NjA4YTY1ZDFjNjQxZTM3MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.5.0",
-    "at": "2026-10-20T08:25:57.412Z"
+    "at": "2026-12-21T16:15:11.453Z"
   }
 }

@@ -28,12 +28,14 @@ sources:
     resource: repo://.github/workflows/pr_labeler.yml
   - id: openwiki-source-12805fbf767dc2a3e238645e
     resource: repo://.github/workflows/pr_lint.yml
+  - id: openwiki-source-8bf3ca3a3b61a6af6779d2ce
+    resource: repo://.github/workflows/synthetic-action-pins.yml
   - id: openwiki-source-4d1645cb6317345817452838
     resource: repo://.pre-commit-config.yaml
-generated: { by: "openwiki/0.5.0", at: "2026-10-20T08:25:57.412Z" }
+generated: { by: "codex", at: "2026-12-21T16:15:11.453Z" }
 verified:
   - by: openwiki/0.5.0
-    at: 2026-10-20T08:25:57.412Z
+    at: 2026-12-21T16:15:11.453Z
 ---
 
 # CI/CD Workflows: GitHub Actions and Release Process
@@ -228,14 +230,23 @@ Scheduled daily (1 PM UTC) with manual dispatch override capability.
 
 **Job: `integration-tests`**:
 
-- Checks out primary monorepo plus external google-genai, google-vertexai, and langchain-aws repositories
+- Checks out the monorepo plus the external `langchain-ai/langchain-google` and `langchain-ai/langchain-aws` repositories
 - Reorganizes external repos into local partner directories for unified testing
-- Authenticates to Google Cloud and AWS
+- Authenticates to Google Cloud using `google-github-actions/auth` v3.1.0 pinned to its full commit SHA and configures AWS credentials in a separate step
 - Runs per-package `make integration_tests` with all live API credentials injected
 - Uses concurrency locks per (package, python-version) to serialize same-package runs and prevent credential conflicts
 - Includes special installation logic: overlays local editable core and standard-tests packages atop checked-out partner versions
 
 **Credentials**: Receives 30+ environment variables covering OpenAI, Anthropic, Google, AWS, Azure, Groq, MistralAI, HuggingFace, Mistral, Together, Cohere, and more.
+
+## Synthetic Action Pin Checks (`synthetic-action-pins.yml`)
+
+This fork runs a separate pull-request workflow when either `integration_tests.yml` or `synthetic-action-pins.yml` changes. The workflow grants read-only repository access and uses two Ubuntu 24.04 jobs.
+
+- **Google Auth** checks out the same v3.1.0 commit with checkout credential persistence disabled, requires normal runner logging, and runs the action's tests with synthetic credentials and mocked requests.
+- **Docker daemon** compiles a minimal C program, builds a scratch-based image without build-time network access, and asserts its output from a container with networking disabled.
+
+See [the synthetic validation workflow](../.github/workflows/synthetic-action-pins.yml) for the triggers and job definitions.
 
 ## Auto-Labeling Workflows
 
